@@ -3,7 +3,10 @@ import { db } from "../firebase";
 import { getCachedShops, saveShops } from "../utils/localCache";
 import { signOutAndClear } from "../utils/signOut";
 import { getLoggedUserName } from "../utils/userName";
+import Header from "./Header";
 import Loading from "./Loading";
+import Menu from "./Menu";
+import { CloseIcon, PlusIcon } from "./icons";
 import { useEffect, useState } from "react";
 
 import {
@@ -14,30 +17,35 @@ import {
   doc,
 } from "firebase/firestore";
 
+const countLabel = (count) => {
+  if (count === 0) return "Sin productos";
+  return count === 1 ? "1 producto" : `${count} productos`;
+};
+
 export function ShopsList() {
   const navigate = useNavigate();
   const loggedUser = getLoggedUserName();
 
   const [shopsList, setShops] = useState(getCachedShops);
   const [loading, setLoading] = useState(shopsList.length === 0);
+  const [pending, setPending] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [newShopName, setNewShopName] = useState("");
 
- 
-
-
   useEffect(() => {
-    let firstSnapshot = true;
+    let hasData = false;
 
     const unsubscribe = onSnapshot(
       collection(db, "shops"),
+      { includeMetadataChanges: true },
       (snapshot) => {
-        const isFirst = firstSnapshot;
-        firstSnapshot = false;
         setLoading(false);
+        setPending(snapshot.metadata.hasPendingWrites);
 
         // Sin conexión, Firestore puede responder vacío antes de tener datos:
         // en ese caso se mantiene la copia que ya está en pantalla
-        if (isFirst && snapshot.empty && snapshot.metadata.fromCache) return;
+        if (!hasData && snapshot.empty && snapshot.metadata.fromCache) return;
+        hasData = true;
 
         const updatedShops = snapshot.docs.map((doc) => {
           const data = doc.data();
@@ -60,12 +68,17 @@ export function ShopsList() {
   }, []);
 
   const handleShopClick = (shop) => {
-    navigate(`/shops/${shop.name}`, { state: { shop: { id: shop.id, name: shop.name } } });
+    navigate(`/shops/${encodeURIComponent(shop.name)}`, { state: { shop: { id: shop.id, name: shop.name } } });
   };
 
 
   const handleSignOut = () => {
     if (window.confirm("¿Cerrar sesión en este dispositivo?")) signOutAndClear();
+  };
+
+  const closeForm = () => {
+    setCreating(false);
+    setNewShopName("");
   };
 
   const handleSubmit = (e) => {
@@ -74,7 +87,7 @@ export function ShopsList() {
 
     // No se espera al servidor: sin conexión, Firestore lo guarda y lo envía después
     addDoc(collection(db, "shops"), {
-      name: newShopName,
+      name: newShopName.trim(),
       owner: loggedUser,
       image: "",
       products: [],
@@ -82,7 +95,7 @@ export function ShopsList() {
       console.error("Error adding shop:", error);
       alert("No se ha podido crear la tienda.");
     });
-    setNewShopName("");
+    closeForm();
   };
 
   const handleDeleteShop = (shopId, shopName) => {
@@ -101,85 +114,85 @@ export function ShopsList() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl sm:text-4xl text-center font-bold text-gray-800 mb-2">Mis Tiendas</h1>
-      </div>
+    <>
+      <Header title="Mis tiendas" pending={pending}>
+        <Menu
+          label="Más opciones"
+          options={[{ label: `Cerrar sesión (${loggedUser})`, onSelect: handleSignOut }]}
+        />
+      </Header>
 
-      {shopsList.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-2xl shadow-soft">
-          <div className="text-5xl mb-4">🛒</div>
-          <p className="text-gray-600 text-lg mb-4">No tienes tiendas aún</p>
-          <p className="text-gray-400 text-sm">Crea una para comenzar</p>
-        </div>
-      ) : (
-        <div className="bg-white rounded-2xl shadow-soft overflow-hidden mb-8">
-          <ul className="divide-y divide-gray-100">
+      <main className="flex-1 w-full max-w-4xl mx-auto p-4">
+        {shopsList.length === 0 ? (
+          <div className="card text-center py-12">
+            <div className="text-5xl mb-4">🛒</div>
+            <p className="text-lg mb-2">No tienes tiendas aún</p>
+            <p className="muted text-sm">Crea una con el botón +</p>
+          </div>
+        ) : (
+          <ul className="card divide-y divide-gray-100 dark:divide-slate-700">
             {shopsList.map((shop) => (
-              <li
-                key={shop.id}
-                onClick={() => handleShopClick(shop)}
-                className="flex items-center gap-4 px-4 py-3 sm:px-6 hover:bg-gray-50 cursor-pointer transition-colors duration-200"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-xl sm:text-2xl text-gray-800 truncate">{shop.name}</p>
-                </div>
-                <div>
-                  <span className="bg-gradient-to-br from-blue-100 to-purple-100 rounded-lg px-3 py-2 text-lg font-bold text-blue-600">
-                    {shop.products.length}
-                  </span>
-                </div>
-                <div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteShop(shop.id, shop.name);
-                    }}
-                    className="px-4 py-2 rounded-lg font-semibold text-white text-sm bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 active:scale-95 transition-all"
-                    title="Eliminar tienda"
-                    aria-label={`Eliminar tienda ${shop.name}`}
-                  >
-                    🗑️
-                  </button>
-                </div>
+              <li key={shop.id} className="flex items-center pr-1">
+                <button
+                  type="button"
+                  onClick={() => handleShopClick(shop)}
+                  className="flex-1 min-w-0 pl-4 py-3 text-left"
+                >
+                  <span className="block text-xl truncate">{shop.name}</span>
+                  <span className="block muted text-sm">{countLabel(shop.products.length)}</span>
+                </button>
+                <Menu
+                  label={`Opciones de ${shop.name}`}
+                  options={[
+                    {
+                      label: "Eliminar tienda",
+                      onSelect: () => handleDeleteShop(shop.id, shop.name),
+                      danger: true,
+                    },
+                  ]}
+                />
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
+      </main>
 
-      <div className="bg-white rounded-2xl shadow-soft p-6 md:p-8 mt-8">
-        <h2 className="text-xl font-bold text-gray-800 mb-6">Crear nueva tienda</h2>
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4">
-          <div className="flex-1 relative">
+      {creating ? (
+        <div className="bottom-bar">
+          <form onSubmit={handleSubmit} className="max-w-4xl mx-auto flex items-center gap-2">
+            <button type="button" onClick={closeForm} className="icon-button" aria-label="Cancelar">
+              <CloseIcon />
+            </button>
             <input
               id="new-shop"
               type="text"
+              autoFocus
+              autoComplete="off"
+              enterKeyHint="done"
               value={newShopName}
               onChange={(e) => setNewShopName(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition-colors bg-gray-50 placeholder-gray-400"
-              placeholder="Nombre de la tienda (ej: Supermercado, Farmacia)"
+              className="text-field flex-1 h-11"
+              placeholder="Nombre de la tienda"
+              aria-label="Nombre de la tienda"
             />
-          </div>
+            <button type="submit" className="primary-button px-4 h-11">
+              Crear
+            </button>
+          </form>
+        </div>
+      ) : (
+        <div className="sticky bottom-0 max-w-4xl w-full mx-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex justify-end pointer-events-none">
           <button
-            type="submit"
-            className="px-6 py-3 rounded-lg font-semibold text-white text-base bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 active:scale-95 transition-all shadow-medium hover:shadow-lg whitespace-nowrap"
+            type="button"
+            onClick={() => setCreating(true)}
+            className="primary-button w-14 h-14 rounded-full shadow-lg pointer-events-auto"
+            aria-label="Crear tienda"
           >
-            + Añadir Tienda
+            <PlusIcon />
           </button>
-        </form>
-      </div>
-
-      <div className="text-center mt-8">
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="text-sm text-gray-500 hover:text-gray-700 underline"
-        >
-          Cerrar sesión ({loggedUser})
-        </button>
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }
 
