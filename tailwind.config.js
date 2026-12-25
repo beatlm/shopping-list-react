@@ -4,27 +4,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-        },
-        success: {
-          400: '#4ade80',
-          500: '#22c55e',
-          600: '#16a34a',
-        },
-        danger: {
-          400: '#f87171',
-          500: '#ef4444',
-          600: '#dc2626',
-        },
-        gradient: {
-          blue: '#3b82f6',
-          purple: '#a855f7',
-          pink: '#ec4899',
+        // Azules del logo
+        brand: {
+          50: '#eff6fb',
+          100: '#dbeaf5',
+          200: '#a9d3ea',
+          600: '#2f6fa8',
+          700: '#2b4678',
         },
       },
       fontFamily: {

@@ -42,14 +42,18 @@ export function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-medium p-8 sm:p-10 slideUp">
+        <div className="card p-8 sm:p-10 slideUp">
           <div className="text-center mb-8">
-            <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">Shopping List</h1>
-            <p className="text-gray-600 text-sm">v24122026 </p>
+            <img src="/icon-192.png" alt="" className="w-20 h-20 mx-auto mb-4 rounded-2xl" />
+            <h1 className="text-3xl font-bold mb-2">Shopping List</h1>
+            <p className="muted text-sm">v24122026 </p>
           </div>
 
           <form onSubmit={signIn} className="space-y-6">
-            <div className="relative">
+            <div>
+              <label htmlFor="email" className="block mb-1 text-sm font-medium">
+                Email
+              </label>
               <input
                 id="email"
                 type="email"
@@ -57,15 +61,15 @@ export function Login() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition-colors bg-gray-50 placeholder-gray-400"
+                className="text-field w-full py-3"
                 placeholder="tu@email.com"
               />
-              <label htmlFor="email" className="absolute -top-2.5 left-4 bg-white px-1 text-sm font-medium text-gray-700">
-                Email
-              </label>
             </div>
 
-            <div className="relative">
+            <div>
+              <label htmlFor="password" className="block mb-1 text-sm font-medium">
+                Contraseña
+              </label>
               <input
                 id="password"
                 type="password"
@@ -73,29 +77,23 @@ export function Login() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition-colors bg-gray-50 placeholder-gray-400"
+                className="text-field w-full py-3"
                 placeholder="Contraseña"
               />
-              <label htmlFor="password" className="absolute -top-2.5 left-4 bg-white px-1 text-sm font-medium text-gray-700">
-                Contraseña
-              </label>
             </div>
 
-            {error && <p role="alert" className="text-red-600 text-sm">{error}</p>}
+            {error && <p role="alert" className="text-red-600 dark:text-red-300 text-sm">{error}</p>}
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-6 rounded-lg font-semibold text-white text-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 active:scale-95 transition-all shadow-medium hover:shadow-lg disabled:opacity-60"
+              className="primary-button w-full py-3 text-lg disabled:opacity-60"
             >
               {submitting ? "Entrando..." : "Entrar"}
             </button>
           </form>
 
-       
         </div>
-
-        
       </div>
     </div>
   );

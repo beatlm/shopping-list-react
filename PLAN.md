@@ -122,12 +122,20 @@ shops/{shopId}/products/{productId}
 En orden de utilidad:
 
 1. [ ] **Marcar como comprado:** tachar el producto, moverlo al final y poder vaciar los comprados.
-2. [ ] **Editar** nombre, cantidad y unidad. El campo de cantidad debe poder vaciarse mientras se escribe.
-3. [ ] **Deshacer** un borrado durante unos segundos.
+2. [ ] **Editar** nombre y unidad. La cantidad ya se cambia con − y +, o escribiéndola.
+3. [x] **Deshacer** un borrado durante unos segundos.
 4. [ ] **Sugerencias** de productos habituales.
 5. [ ] **Categorías** o pasillos.
 
 **Lista cuando:** en modo avión se puede abrir una lista ya visitada y marcar productos, y los cambios se sincronizan al recuperar la conexión.
+
+### Usabilidad y estética
+
+- [x] Barra fija abajo para añadir productos seguidos.
+- [x] Aviso de productos repetidos, con opción de sumar la cantidad.
+- [x] Aviso de "Sin conexión" y de cambios pendientes de enviar.
+- [x] Cabecera compacta, un solo color principal y acciones de borrar en menús ⋯.
+- [x] Modo oscuro automático.
 
 ## Pruebas
 

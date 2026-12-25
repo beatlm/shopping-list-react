@@ -15,7 +15,7 @@ export default defineConfig({
         start_url: '/shops',
         scope: '/',
         display: 'standalone',
-        background_color: '#eff6ff',
+        background_color: '#f3f4f6',
         theme_color: '#2b4678',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
