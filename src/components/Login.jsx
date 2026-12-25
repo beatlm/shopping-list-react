@@ -1,48 +1,43 @@
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { initializeApp } from "firebase/app";
+import { Navigate } from "react-router-dom";
 import { useAuthState } from "react-firebase-hooks/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../firebase";
+import { getCachedSession } from "../utils/localCache";
+import Loading from "./Loading";
 
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-} from "firebase/auth";
+const ERROR_MESSAGES = {
+  "auth/network-request-failed": "No hay conexión. Inténtalo de nuevo.",
+  "auth/too-many-requests": "Demasiados intentos. Espera unos minutos.",
+  "auth/invalid-credential": "Email o contraseña incorrectos.",
+  "auth/invalid-email": "Email o contraseña incorrectos.",
+  "auth/user-not-found": "Email o contraseña incorrectos.",
+  "auth/wrong-password": "Email o contraseña incorrectos.",
+};
 
 export function Login() {
-  const firebaseConfig = {
-    apiKey: "AIzaSyBdY-IZN1csG71W8tJmejqpDjvVaIQSsqs",
-    authDomain: "mishoppinglist-c74d2.firebaseapp.com",
-    databaseURL: "https://mishoppinglist-c74d2.firebaseio.com",
-    projectId: "mishoppinglist-c74d2",
-    storageBucket: "mishoppinglist-c74d2.appspot.com",
-    messagingSenderId: "302200915672",
-    appId: "1:302200915672:web:4d3e3f9e830d2416d6f9ad",
-    measurementId: "G-R2FPE3YFNM",
-  };
+  const [user, loading] = useAuthState(auth);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const loggedUser = email === "beatlm@gmail.com" ? "Bea" : "Rover";
-  const app = initializeApp(firebaseConfig);
-  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const auth = getAuth(app);
-
-  const signIn = () => {
-    console.log("password ", password);
-    console.log("email", email);
-    signInWithEmailAndPassword(auth, email, password)
-      .then((userCredential) => {})
-
-      .catch((error) => {
-        console.error("Error al iniciar sesión:", error);
-      });
-
-    console.log(loggedUser + " loggedUser");
-
-    navigate("/shops", { state: { loggedUser } });
+  const signIn = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      // Firebase guarda la sesión en el dispositivo; al entrar se redirige abajo
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (err) {
+      setError(ERROR_MESSAGES[err.code] || "No se ha podido iniciar sesión.");
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (loading && !getCachedSession()) return <Loading />;
+  if (user || loading) return <Navigate to="/shops" replace />;
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-8">
@@ -50,14 +45,16 @@ export function Login() {
         <div className="bg-white rounded-2xl shadow-medium p-8 sm:p-10 slideUp">
           <div className="text-center mb-8">
             <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">Shopping List</h1>
-            <p className="text-gray-600 text-sm">v4.0 </p>
+            <p className="text-gray-600 text-sm">v24122026 </p>
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); signIn(); }} className="space-y-6">
+          <form onSubmit={signIn} className="space-y-6">
             <div className="relative">
               <input
                 id="email"
                 type="email"
+                autoComplete="username"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition-colors bg-gray-50 placeholder-gray-400"
@@ -72,6 +69,8 @@ export function Login() {
               <input
                 id="password"
                 type="password"
+                autoComplete="current-password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition-colors bg-gray-50 placeholder-gray-400"
@@ -82,11 +81,14 @@ export function Login() {
               </label>
             </div>
 
+            {error && <p role="alert" className="text-red-600 text-sm">{error}</p>}
+
             <button
               type="submit"
-              className="w-full py-3 px-6 rounded-lg font-semibold text-white text-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 active:scale-95 transition-all shadow-medium hover:shadow-lg"
+              disabled={submitting}
+              className="w-full py-3 px-6 rounded-lg font-semibold text-white text-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 active:scale-95 transition-all shadow-medium hover:shadow-lg disabled:opacity-60"
             >
-              Entrar
+              {submitting ? "Entrando..." : "Entrar"}
             </button>
           </form>
 

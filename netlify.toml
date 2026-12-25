@@ -2,3 +2,9 @@
   command = "npm run build"
   publish = "dist"
   functions = "src/netlify/functions"
+
+# Las rutas de la app (/shops...) las resuelve React Router
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

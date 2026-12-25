@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import ShopsList from './components/ShopsList.jsx';
 import Login from './components/Login.jsx';
+import RequireAuth from './components/RequireAuth.jsx';
 import {
     createBrowserRouter,
     RouterProvider,
@@ -29,13 +30,18 @@ const Layout = ({ children }) => {
       element: <Login />,
     },
     {
-        path: "/shops",
-        element: <ShopsList />,
-      },
-      {
-        path: '/shops/:shopId',
-        element: <ItemsList></ItemsList>
-      }
+      element: <RequireAuth />,
+      children: [
+        {
+          path: "/shops",
+          element: <ShopsList />,
+        },
+        {
+          path: "/shops/:shopId",
+          element: <ItemsList />,
+        },
+      ],
+    },
   ]);
 const root= createRoot(document.getElementById('root'));
 
