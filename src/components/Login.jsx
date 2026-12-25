@@ -41,17 +41,17 @@ export function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md">
-        <div className="card p-8 sm:p-10 slideUp">
+      <div className="w-full max-w-sm">
+        <div className="slideUp">
           <div className="text-center mb-8">
-            <img src="/icon-192.png" alt="" className="w-20 h-20 mx-auto mb-4 rounded-2xl" />
-            <h1 className="text-3xl font-bold mb-2">Shopping List</h1>
-            <p className="muted text-sm">v24122026 </p>
+            <img src="/icon-192.png" alt="" className="w-20 h-20 mx-auto mb-5 rounded-[18px]" />
+            <h1 className="text-[34px] leading-tight font-bold tracking-tight mb-1">Shopping List</h1>
+            <p className="muted text-[13px]">v24122026 </p>
           </div>
 
           <form onSubmit={signIn} className="space-y-6">
             <div>
-              <label htmlFor="email" className="block mb-1 text-sm font-medium">
+              <label htmlFor="email" className="block mb-1.5 text-[15px] muted">
                 Email
               </label>
               <input
@@ -61,13 +61,13 @@ export function Login() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="text-field w-full py-3"
+                className="text-field w-full h-12 !rounded-xl"
                 placeholder="tu@email.com"
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="block mb-1 text-sm font-medium">
+              <label htmlFor="password" className="block mb-1.5 text-[15px] muted">
                 Contraseña
               </label>
               <input
@@ -77,17 +77,17 @@ export function Login() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="text-field w-full py-3"
+                className="text-field w-full h-12 !rounded-xl"
                 placeholder="Contraseña"
               />
             </div>
 
-            {error && <p role="alert" className="text-red-600 dark:text-red-300 text-sm">{error}</p>}
+            {error && <p role="alert" className="text-destructive text-[15px]">{error}</p>}
 
             <button
               type="submit"
               disabled={submitting}
-              className="primary-button w-full py-3 text-lg disabled:opacity-60"
+              className="primary-button w-full h-12 !rounded-xl disabled:opacity-60"
             >
               {submitting ? "Entrando..." : "Entrar"}
             </button>

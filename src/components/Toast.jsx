@@ -10,10 +10,10 @@ export function Toast({ message, onUndo, onClose }) {
   return (
     <div
       role="status"
-      className="slideUp flex items-center gap-2 mb-2 pl-4 pr-1 rounded-xl bg-gray-800 text-white dark:bg-slate-600 shadow-lg"
+      className="slideUp flex items-center gap-2 mb-2 pl-5 pr-2 rounded-full bg-popover shadow-[0_4px_24px_rgba(0,0,0,0.18)]"
     >
       <p className="flex-1 min-w-0 truncate">{message}</p>
-      <button type="button" onClick={onUndo} className="px-3 py-3 font-semibold text-brand-200">
+      <button type="button" onClick={onUndo} className="px-3 py-3 font-semibold text-tint">
         Deshacer
       </button>
     </div>

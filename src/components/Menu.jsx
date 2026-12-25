@@ -26,7 +26,7 @@ export function Menu({ label, options }) {
       {open && (
         <>
           <div className="fixed inset-0 z-20" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full z-30 min-w-[13rem] py-1 rounded-xl bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 shadow-lg">
+          <div className="absolute right-0 top-full z-30 popIn min-w-[15rem] overflow-hidden rounded-[14px] bg-popover shadow-[0_8px_40px_rgba(0,0,0,0.25)]">
             {options.map((option) => (
               <button
                 key={option.label}
@@ -35,8 +35,8 @@ export function Menu({ label, options }) {
                   setOpen(false);
                   option.onSelect();
                 }}
-                className={`block w-full px-4 py-3 text-left hover:bg-gray-100 dark:hover:bg-slate-600 ${
-                  option.danger ? "text-red-600 dark:text-red-300" : ""
+                className={`block w-full px-4 py-3 text-left active:bg-pressed ${
+                  option.danger ? "text-destructive" : ""
                 }`}
               >
                 {option.label}

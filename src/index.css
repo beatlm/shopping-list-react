@@ -2,53 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  html {
-    color-scheme: light dark;
-  }
+/* Colores del sistema de Apple, en claro y oscuro */
+:root {
+  color-scheme: light;
+  --background: #f2f2f7;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --bar: rgba(242, 242, 247, 0.8);
+  --fill: rgba(118, 118, 128, 0.12);
+  --pressed: rgba(118, 118, 128, 0.2);
+  --separator: rgba(60, 60, 67, 0.2);
+  --label: #1d1d1f;
+  --secondary: #69696e;
+  --tint: #0068d6;
+  --destructive: #d70015;
+}
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #000000;
+    --card: #1c1c1e;
+    --popover: #2c2c2e;
+    --bar: rgba(22, 22, 23, 0.8);
+    --fill: rgba(118, 118, 128, 0.3);
+    --pressed: rgba(118, 118, 128, 0.45);
+    --separator: rgba(84, 84, 88, 0.65);
+    --label: #f5f5f7;
+    --secondary: #98989d;
+    --tint: #409cff;
+    --destructive: #ff6961;
+  }
+}
+
+@layer base {
   body {
-    @apply m-0 bg-gray-100 text-gray-900 dark:bg-slate-900 dark:text-slate-100;
+    @apply m-0 bg-background text-label text-[17px] leading-snug antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
 
   button:focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-brand-600 dark:outline-brand-200;
+    @apply outline outline-2 outline-offset-2 outline-tint;
   }
 }
 
 @layer components {
   .card {
-    @apply bg-white dark:bg-slate-800 rounded-2xl shadow-soft;
+    @apply bg-card rounded-xl;
+  }
+
+  /* Separadores finos que empiezan donde el texto, como en iOS */
+  .inset-list > li {
+    @apply relative;
+  }
+
+  .inset-list > li + li::before {
+    content: "";
+    @apply absolute top-0 left-4 right-0 bg-separator;
+    height: 0.5px;
   }
 
   .muted {
-    @apply text-gray-500 dark:text-slate-400;
+    @apply text-secondary;
   }
 
   .text-field {
-    @apply min-w-0 px-4 text-base rounded-lg border-2 border-gray-200 bg-gray-50 placeholder-gray-500
-      focus:border-brand-600 focus:outline-none
-      dark:border-slate-600 dark:bg-slate-900 dark:placeholder-slate-400 dark:focus:border-brand-200;
+    @apply min-w-0 px-4 text-[17px] text-label rounded-full bg-fill placeholder-secondary border-0
+      focus:outline-none focus:ring-2 focus:ring-tint;
   }
 
   .primary-button {
-    @apply flex items-center justify-center shrink-0 rounded-lg font-semibold text-white bg-brand-600
-      hover:bg-brand-700 active:scale-95 transition;
+    @apply flex items-center justify-center shrink-0 rounded-full font-semibold text-white bg-[#0068d6]
+      active:opacity-70 transition-opacity;
   }
 
   .icon-button {
-    @apply flex items-center justify-center shrink-0 w-11 h-11 rounded-lg text-gray-500 dark:text-slate-300
-      hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors;
+    @apply flex items-center justify-center shrink-0 w-11 h-11 rounded-full text-tint
+      active:opacity-40 transition-opacity;
+  }
+
+  /* El desenfoque va en ::before: en el propio elemento atraparía los menús que cubren la pantalla */
+  .translucent::before {
+    content: "";
+    @apply absolute inset-0 -z-10 bg-bar;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
   }
 
   .bottom-bar {
-    @apply sticky bottom-0 z-10 px-3 pt-3 bg-white dark:bg-slate-800 border-t border-gray-200 dark:border-slate-700;
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    @apply sticky bottom-0 z-10 px-4 pt-2;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
   }
 }
 
 .slideUp {
-  animation: slideUp 0.3s ease-out;
+  animation: slideUp 0.35s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @keyframes slideUp {
@@ -58,8 +106,21 @@
   }
 }
 
+.popIn {
+  transform-origin: top right;
+  animation: popIn 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .slideUp {
+  .slideUp,
+  .popIn {
     animation: none;
   }
 }

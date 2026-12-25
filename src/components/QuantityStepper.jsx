@@ -21,13 +21,13 @@ export function QuantityStepper({ value, onChange, label, live = false }) {
   const keepFocus = (e) => e.preventDefault();
 
   return (
-    <div className="flex items-center shrink-0 rounded-lg bg-brand-50 text-brand-700 dark:bg-slate-700 dark:text-brand-100">
+    <div className="flex items-center shrink-0 rounded-full bg-fill">
       <button
         type="button"
         onMouseDown={keepFocus}
         onClick={() => step(-1)}
         disabled={draft === null && value <= 1}
-        className="w-9 h-11 text-xl disabled:opacity-30"
+        className="w-9 h-11 text-xl text-tint disabled:text-secondary disabled:opacity-40 active:opacity-40"
         aria-label={`Quitar uno: ${label}`}
       >
         −
@@ -47,14 +47,14 @@ export function QuantityStepper({ value, onChange, label, live = false }) {
           if (e.key === "Enter" && !live) e.target.blur();
         }}
         style={{ width: `${Math.max(2, String(draft ?? value).length + 1)}ch` }}
-        className="h-11 bg-transparent text-center text-base font-semibold rounded focus:outline-none focus:ring-2 focus:ring-brand-600"
+        className="h-11 bg-transparent text-center text-[17px] tabular-nums rounded-lg focus:outline-none focus:ring-2 focus:ring-tint"
         aria-label={`Cantidad: ${label}`}
       />
       <button
         type="button"
         onMouseDown={keepFocus}
         onClick={() => step(1)}
-        className="w-9 h-11 text-xl"
+        className="w-9 h-11 text-xl text-tint active:opacity-40"
         aria-label={`Añadir uno: ${label}`}
       >
         +
