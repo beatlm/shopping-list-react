@@ -197,15 +197,15 @@ export function ItemsList() {
         )}
       </Header>
 
-      <main className="flex-1 w-full max-w-4xl mx-auto p-4">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-1 pb-6">
         {products.length === 0 ? (
           <div className="card text-center py-12">
             <div className="text-5xl mb-4">📝</div>
-            <p className="text-lg mb-2">No hay productos aún</p>
-            <p className="muted text-sm">Añade el primero abajo</p>
+            <p className="text-xl font-semibold mb-1">No hay productos aún</p>
+            <p className="muted text-[15px]">Añade el primero abajo</p>
           </div>
         ) : (
-          <ul className="card divide-y divide-gray-100 dark:divide-slate-700">
+          <ul className="card inset-list">
             {rows.map(({ product, key }) => (
               <Item
                 key={key}
@@ -220,8 +220,8 @@ export function ItemsList() {
         )}
       </main>
 
-      <div className="bottom-bar">
-        <div className="max-w-4xl mx-auto">
+      <div className="bottom-bar translucent">
+        <div className="max-w-2xl mx-auto">
           {toast && (
             <Toast key={toast.id} message={toast.message} onUndo={toast.onUndo} onClose={closeToast} />
           )}

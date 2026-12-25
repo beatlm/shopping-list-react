@@ -122,24 +122,24 @@ export function ShopsList() {
         />
       </Header>
 
-      <main className="flex-1 w-full max-w-4xl mx-auto p-4">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-1 pb-6">
         {shopsList.length === 0 ? (
           <div className="card text-center py-12">
             <div className="text-5xl mb-4">🛒</div>
-            <p className="text-lg mb-2">No tienes tiendas aún</p>
-            <p className="muted text-sm">Crea una con el botón +</p>
+            <p className="text-xl font-semibold mb-1">No tienes tiendas aún</p>
+            <p className="muted text-[15px]">Crea la primera abajo</p>
           </div>
         ) : (
-          <ul className="card divide-y divide-gray-100 dark:divide-slate-700">
+          <ul className="card inset-list">
             {shopsList.map((shop) => (
               <li key={shop.id} className="flex items-center pr-1">
                 <button
                   type="button"
                   onClick={() => handleShopClick(shop)}
-                  className="flex-1 min-w-0 pl-4 py-3 text-left"
+                  className="flex-1 min-w-0 pl-4 py-2.5 text-left active:opacity-40 transition-opacity"
                 >
-                  <span className="block text-xl truncate">{shop.name}</span>
-                  <span className="block muted text-sm">{countLabel(shop.products.length)}</span>
+                  <span className="block truncate">{shop.name}</span>
+                  <span className="block muted text-[15px]">{countLabel(shop.products.length)}</span>
                 </button>
                 <Menu
                   label={`Opciones de ${shop.name}`}
@@ -158,8 +158,8 @@ export function ShopsList() {
       </main>
 
       {creating ? (
-        <div className="bottom-bar">
-          <form onSubmit={handleSubmit} className="max-w-4xl mx-auto flex items-center gap-2">
+        <div className="bottom-bar translucent">
+          <form onSubmit={handleSubmit} className="max-w-2xl mx-auto flex items-center gap-2">
             <button type="button" onClick={closeForm} className="icon-button" aria-label="Cancelar">
               <CloseIcon />
             </button>
@@ -181,15 +181,17 @@ export function ShopsList() {
           </form>
         </div>
       ) : (
-        <div className="sticky bottom-0 max-w-4xl w-full mx-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex justify-end pointer-events-none">
-          <button
-            type="button"
-            onClick={() => setCreating(true)}
-            className="primary-button w-14 h-14 rounded-full shadow-lg pointer-events-auto"
-            aria-label="Crear tienda"
-          >
-            <PlusIcon />
-          </button>
+        <div className="bottom-bar translucent">
+          <div className="max-w-2xl mx-auto">
+            <button
+              type="button"
+              onClick={() => setCreating(true)}
+              className="flex items-center gap-1 h-11 font-semibold text-tint active:opacity-40 transition-opacity"
+            >
+              <PlusIcon />
+              Nueva tienda
+            </button>
+          </div>
         </div>
       )}
     </>

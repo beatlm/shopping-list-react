@@ -31,7 +31,8 @@ export function SyncNotice({ pending }) {
   return (
     <div role="status">
       {message && (
-        <p className="px-4 py-2 text-center text-sm bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+        <p className="flex items-center justify-center gap-2 px-4 pb-2 text-[13px] muted">
+          <span className="w-2 h-2 shrink-0 rounded-full bg-[#ff9500]" />
           {message}
         </p>
       )}
