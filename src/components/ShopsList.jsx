@@ -1,5 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { db } from "../firebase";
+import { getCachedShops, saveShops } from "../utils/localCache";
+import { signOutAndClear } from "../utils/signOut";
+import { getLoggedUserName } from "../utils/userName";
+import Loading from "./Loading";
 import { useEffect, useState } from "react";
 
 import {
@@ -9,98 +13,91 @@ import {
   deleteDoc,
   doc,
 } from "firebase/firestore";
-import { useLocation } from "react-router-dom";
 
 export function ShopsList() {
-  const location = useLocation();
   const navigate = useNavigate();
-  const { loggedUser } = location.state || {};
+  const loggedUser = getLoggedUserName();
 
-  const [shopsList, setShops] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [shopsList, setShops] = useState(getCachedShops);
+  const [loading, setLoading] = useState(shopsList.length === 0);
   const [newShopName, setNewShopName] = useState("");
 
  
 
 
   useEffect(() => {
-    console.log('Use effect');
-    // Referencia a la colección de tiendas
-    const shopsRef = collection(db, 'shops');
+    let firstSnapshot = true;
 
-    // Escucha los cambios en tiempo real
+    const unsubscribe = onSnapshot(
+      collection(db, "shops"),
+      (snapshot) => {
+        const isFirst = firstSnapshot;
+        firstSnapshot = false;
+        setLoading(false);
 
-    // Si estás usando Firestore, usa esto en su lugar:
-     const unsubscribe = onSnapshot(shopsRef, (snapshot) => {
-      const updatedShops = snapshot.docs.map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          name: data.name || '',
-          owner: data.owner || '',
-          image: data.image || '',
-          productCount: Array.isArray(data.products) ? data.products.length : 0,
-        };
-      });
-      console.log(updatedShops);
-       setShops(updatedShops);
-       setLoading(false);
+        // Sin conexión, Firestore puede responder vacío antes de tener datos:
+        // en ese caso se mantiene la copia que ya está en pantalla
+        if (isFirst && snapshot.empty && snapshot.metadata.fromCache) return;
 
-     },
+        const updatedShops = snapshot.docs.map((doc) => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            name: data.name || "",
+            products: Array.isArray(data.products) ? data.products : [],
+          };
+        });
+        setShops(updatedShops);
+        saveShops(updatedShops);
+      },
       (error) => {
-      console.error("Error fetching shops:", error);
-      setLoading(false);
-    });
-    //Limpieza al desmontar el componente
-    return () => unsubscribe();
+        console.error("Error fetching shops:", error);
+        setLoading(false);
+      }
+    );
 
+    return () => unsubscribe();
   }, []);
 
-
   const handleShopClick = (shop) => {
-    navigate(`/shops/${shop.name}`, { state: { shop, loggedUser } });
+    navigate(`/shops/${shop.name}`, { state: { shop: { id: shop.id, name: shop.name } } });
   };
 
 
-  const handleSubmit = async (e) => {
+  const handleSignOut = () => {
+    if (window.confirm("¿Cerrar sesión en este dispositivo?")) signOutAndClear();
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!newShopName.trim()) return;
 
-    try {
-      const shopsCollection = collection(db, "shops");
-      await addDoc(shopsCollection, {
-        name: newShopName,
-        owner: loggedUser || "test",
-        image: "",
-        products: [],
-      });
-      setNewShopName("");
-    } catch (error) {
+    // No se espera al servidor: sin conexión, Firestore lo guarda y lo envía después
+    addDoc(collection(db, "shops"), {
+      name: newShopName,
+      owner: loggedUser,
+      image: "",
+      products: [],
+    }).catch((error) => {
       console.error("Error adding shop:", error);
-    }
+      alert("No se ha podido crear la tienda.");
+    });
+    setNewShopName("");
   };
 
-  const handleDeleteShop = async (shopId, shopName) => {
+  const handleDeleteShop = (shopId, shopName) => {
     if (!window.confirm(`¿Estás seguro que quieres eliminar la tienda "${shopName}"?`)) {
       return;
     }
 
-    try {
-      const shopRef = doc(db, "shops", shopId);
-      await deleteDoc(shopRef);
-    } catch (error) {
+    deleteDoc(doc(db, "shops", shopId)).catch((error) => {
       console.error("Error deleting shop:", error);
-    }
+      alert("No se ha podido eliminar la tienda.");
+    });
   };
 
- 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen space-y-4">
-        <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-        <p className="text-gray-600 font-medium">Cargando tus tiendas...</p>
-      </div>
-    );
+    return <Loading />;
   }
 
   return (
@@ -117,22 +114,22 @@ export function ShopsList() {
         </div>
       ) : (
         <div className="bg-white rounded-2xl shadow-soft overflow-hidden mb-8">
-          <ul className="collection">
+          <ul className="divide-y divide-gray-100">
             {shopsList.map((shop) => (
               <li
                 key={shop.id}
                 onClick={() => handleShopClick(shop)}
-                className="collection-item row hover:bg-gray-50 cursor-pointer transition-colors duration-200 flex items-center"
+                className="flex items-center gap-4 px-4 py-3 sm:px-6 hover:bg-gray-50 cursor-pointer transition-colors duration-200"
               >
-                <div className="col s5 flex items-center">
-                  <p className="flow-text  text-gray-800">{shop.name}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xl sm:text-2xl text-gray-800 truncate">{shop.name}</p>
                 </div>
-                <div className="col s4 flex items-center justify-end">
+                <div>
                   <span className="bg-gradient-to-br from-blue-100 to-purple-100 rounded-lg px-3 py-2 text-lg font-bold text-blue-600">
-                    {shop.productCount}
+                    {shop.products.length}
                   </span>
                 </div>
-                <div className="col s3 flex items-center justify-end">
+                <div>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -140,8 +137,9 @@ export function ShopsList() {
                     }}
                     className="px-4 py-2 rounded-lg font-semibold text-white text-sm bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 active:scale-95 transition-all"
                     title="Eliminar tienda"
+                    aria-label={`Eliminar tienda ${shop.name}`}
                   >
-                    🗑️ Borrar
+                    🗑️
                   </button>
                 </div>
               </li>
@@ -170,6 +168,16 @@ export function ShopsList() {
             + Añadir Tienda
           </button>
         </form>
+      </div>
+
+      <div className="text-center mt-8">
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="text-sm text-gray-500 hover:text-gray-700 underline"
+        >
+          Cerrar sesión ({loggedUser})
+        </button>
       </div>
     </div>
   );
